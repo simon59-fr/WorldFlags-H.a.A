@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ultimate Flags of the World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: #f5f5ff;
+      background: #050816;
+      overflow-x: hidden;
+    }
+
+    .bg-animated {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 0% 0%, #2b6cff33, transparent 60%),
+        radial-gradient(circle at 100% 100%, #ff2bd633, transparent 60%),
+        linear-gradient(135deg, #050816 0%, #050816 40%, #111827 100%);
+      z-index: -2;
+    }
+
+    .bg-animated::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(from 0deg, #00f5ff33, #ff00ff33, #00f5ff33);
+      mix-blend-mode: screen;
+      opacity: 0.25;
+      animation: spin 30s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .main-header {
+      padding: 1.5rem 1.5rem 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .main-header h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px #00f5ff55;
+    }
+
+    .language-selector {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .lang-btn {
+      border: 1px solid #4b5563;
+      background: #020617aa;
+      color: #e5e7eb;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active,
+    .lang-btn:hover {
+      border-color: #22d3ee;
+      box-shadow: 0 0 12px #22d3ee55;
+      color: #f9fafb;
+    }
+
+    .main-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .panel {
+      display: none;
+      background: #020617dd;
+      border-radius: 1.25rem;
+      padding: 1.75rem 1.5rem 2rem;
+      box-shadow:
+        0 20px 40px #000000aa,
+        0 0 0 1px #1f2937;
+      backdrop-filter: blur(18px);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel h2 {
+      font-size: 1.4rem;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 0 10px #22d3ee55;
+    }
+
+    .panel p {
+      margin-bottom: 0.75rem;
+      color: #e5e7eb;
+    }
+
+    .home-buttons {
+      display: flex;
+      gap: 1rem;
+      margin: 1.5rem 0 1rem;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .ghost-btn {
+      border-radius: 999px;
+      padding: 0.7rem 1.4rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      box-shadow: 0 0 18px #22c55e66;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px #22c55eaa;
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #f9fafb;
+      box-shadow: 0 0 18px #3b82f666;
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px #3b82f6aa;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid #4b5563;
+      color: #e5e7eb;
+      margin-top: 1.25rem;
+    }
+
+    .ghost-btn:hover {
+      border-color: #9ca3af;
+      background: #020617aa;
+    }
+
+    .contact-text {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .contact-text span {
+      color: #e5e7eb;
+    }
+
+    .flag-card {
+      margin: 1.5rem auto 1rem;
+      max-width: 420px;
+      aspect-ratio: 4 / 3;
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at 0% 0%, #22d3ee22, transparent 60%),
+                  radial-gradient(circle at 100% 100%, #a855f722, transparent 60%),
+                  #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 18px 40px #000000aa,
+        0 0 0 1px #1f2937;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .flag-card::before {
+      content: "";
+      position: absolute;
+      inset: 10%;
+      border-radius: inherit;
+      border: 1px solid #22d3ee33;
+      pointer-events: none;
+    }
+
+    .flag-card img {
+      max-width: 80%;
+      max-height: 80%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px #000000aa);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .input-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #020617cc;
+      color: #f9fafb;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-row input:focus {
+      border-color: #22d3ee;
+      box-shadow: 0 0 14px #22d3ee55;
+    }
+
+    .feedback {
+      min-height: 1.4rem;
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .feedback.ok {
+      color: #4ade80;
+      text-shadow: 0 0 8px #22c55e55;
+    }
+
+    .feedback.error {
+      color: #f97373;
+      text-shadow: 0 0 8px #ef444455;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+      100% { transform: translateX(0); }
+    }
+
+    @media (max-width: 640px) {
+      .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .main-header h1 {
+        font-size: 1.3rem;
+      }
+
+      .panel {
+        padding: 1.4rem 1.1rem 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animated"></div>
+
+  <header class="main-header">
+    <h1>Ultimate Flags of the World</h1>
+    <div class="language-selector">
+      <button class="lang-btn active">FR</button>
+      <button class="lang-btn">EN</button>
+      <button class="lang-btn">DE</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section id="home" class="panel active">
+      <h2>Bienvenue</h2>
+      <p>Teste tes connaissances sur les drapeaux des pays du monde.</p>
+      <div class="home-buttons">
+        <button id="start-learn" class="primary-btn">Apprendre</button>
+        <button id="start-quiz" class="secondary-btn">Quiz</button>
+      </div>
+      <p class="contact-text">
+        En cas de problème ou conseil : <span>Simon.bielmann@stud.sekhausen.ch</span>
+      </p>
+    </section>
+
+    <section id="learn" class="panel">
+      <h2>Mode Apprendre</h2>
+      <div class="flag-card">
+        <img id="learn-flag" src="" alt="Drapeau" />
+      </div>
+      <div class="input-row">
+        <input id="learn-input" type="text" placeholder="Nom du pays..." autocomplete="off" />
+        <button id="learn-submit" class="primary-btn">Valider</button>
+      </div>
+      <p id="learn-feedback" class="feedback"></p>
+      <button id="learn-next" class="secondary-btn hidden">Suivant</button>
+      <button class="ghost-btn back-home">Retour accueil</button>
+    </section>
+
+    <section id="quiz" class="panel">
+      <h2>Mode Quiz</h2>
+      <div class="score-row">
+        <span id="quiz-progress">0 / 0</span>
+        <span id="quiz-score">Score : 0</span>
+      </div>
+      <div class="flag-card">
+        <img id="quiz-flag" src="" alt="Drapeau" />
+      </div>
+      <div class="input-row">
+        <input id="quiz-input" type="text" placeholder="Nom du pays..." autocomplete="off" />
+        <button id="quiz-submit" class="primary-btn">Valider</button>
+      </div>
+      <p id="quiz-feedback" class="feedback"></p>
+      <button id="quiz-next" class="secondary-btn hidden">Suivant</button>
+      <button class="ghost-btn back-home">Retour accueil</button>
+    </section>
+  </main>
+
+  <script>
+    const COUNTRIES = [
+      { name: "Afghanistan", code: "af" },
+      { name: "Afrique du Sud", code: "za", aliases: ["south africa", "afrique du sud"] },
+      { name: "Albanie", code: "al", aliases: ["albania"] },
+      { name: "Algérie", code: "dz", aliases: ["algeria", "algerie"] },
+      { name: "Allemagne", code: "de", aliases: ["germany", "allemagne"] },
+      { name: "Andorre", code: "ad", aliases: ["andorra"] },
+      { name: "Angola", code: "ao" },
+      { name: "Antigua-et-Barbuda", code: "ag", aliases: ["antigua and barbuda", "antigua"] },
+      { name: "Arabie saoudite", code: "sa", aliases: ["saudi arabia", "arabie saoudite", "ksa"] },
+      { name: "Argentine", code: "ar", aliases: ["argentina"] },
+      { name: "Arménie", code: "am", aliases: ["armenia", "armenie"] },
+      { name: "Australie", code: "au", aliases: ["australia"] },
+      { name: "Autriche", code: "at", aliases: ["austria"] },
+      { name: "Azerbaïdjan", code: "az", aliases: ["azerbaijan", "azerbaidjan"] },
+
+      { name: "Bahamas", code: "bs", aliases: ["the bahamas"] },
+      { name: "Bahreïn", code: "bh", aliases: ["bahrain", "bahrein"] },
+      { name: "Bangladesh", code: "bd" },
+      { name: "Barbade", code: "bb", aliases: ["barbados"] },
+      { name: "Belgique", code: "be", aliases: ["belgium", "belgique"] },
+      { name: "Belize", code: "bz" },
+      { name: "Bénin", code: "bj", aliases: ["benin"] },
+      { name: "Bhoutan", code: "bt", aliases: ["bhutan"] },
+      { name: "Biélorussie", code: "by", aliases: ["belarus", "bielorussie"] },
+      { name: "Birmanie", code: "mm", aliases: ["myanmar", "burma", "birmanie"] },
+      { name: "Bolivie", code: "bo", aliases: ["bolivia"] },
+      { name: "Bosnie-Herzégovine", code: "ba", aliases: ["bosnia", "bosnia and herzegovina"] },
+      { name: "Botswana", code: "bw" },
+      { name: "Brésil", code: "br", aliases: ["brazil", "bresil"] },
+      { name: "Brunei", code: "bn", aliases: ["brunei darussalam"] },
+      { name: "Bulgarie", code: "bg", aliases: ["bulgaria"] },
+      { name: "Burkina Faso", code: "bf" },
+      { name: "Burundi", code: "bi" },
+
+      { name: "Cambodge", code: "kh", aliases: ["cambodia"] },
+      { name: "Cameroun", code: "cm", aliases: ["cameroon"] },
+      { name: "Canada", code: "ca" },
+      { name: "Cap-Vert", code: "cv", aliases: ["cabo verde", "cap vert"] },
+      { name: "Chili", code: "cl", aliases: ["chile"] },
+      { name: "Chine", code: "cn", aliases: ["china", "chine"] },
+      { name: "Chypre", code: "cy", aliases: ["cyprus"] },
+      { name: "Colombie", code: "co", aliases: ["colombia"] },
+      { name: "Comores", code: "km", aliases: ["comoros"] },
+      { name: "Congo", code: "cg", aliases: ["republic of the congo", "congo-brazzaville"] },
+      { name: "République démocratique du Congo", code: "cd", aliases: ["drc", "rdc", "congo-kinshasa", "democratic republic of the congo"] },
+      { name: "Corée du Nord", code: "kp", aliases: ["north korea", "coree du nord"] },
+      { name: "Corée du Sud", code: "kr", aliases: ["south korea", "coree du sud"] },
+      { name: "Costa Rica", code: "cr" },
+      { name: "Côte d'Ivoire", code: "ci", aliases: ["cote d'ivoire", "ivory coast"] },
+      { name: "Croatie", code: "hr", aliases: ["croatia"] },
+      { name: "Cuba", code: "cu" },
+
+      { name: "Danemark", code: "dk", aliases: ["denmark"] },
+      { name: "Djibouti", code: "dj" },
+      { name: "Dominique", code: "dm", aliases: ["dominica"] },
+
+      { name: "Égypte", code: "eg", aliases: ["egypt", "egypte"] },
+      { name: "Émirats arabes unis", code: "ae", aliases: ["emirats arabes unis", "uae", "eau"] },
+      { name: "Équateur", code: "ec", aliases: ["ecuador", "equateur"] },
+      { name: "Érythrée", code: "er", aliases: ["eritrea", "erythree"] },
+      { name: "Espagne", code: "es", aliases: ["spain", "espagne"] },
+      { name: "Estonie", code: "ee", aliases: ["estonia"] },
+      { name: "Eswatini", code: "sz", aliases: ["swaziland"] },
+      { name: "États-Unis", code: "us", aliases: ["etats unis", "etats-unis", "usa", "us", "united states", "united states of america"] },
+      { name: "Éthiopie", code: "et", aliases: ["ethiopia", "ethiopie"] },
+
+      { name: "Fidji", code: "fj", aliases: ["fiji"] },
+      { name: "Finlande", code: "fi", aliases: ["finland"] },
+      { name: "France", code: "fr", aliases: ["france"] },
+
+      { name: "Gabon", code: "ga" },
+      { name: "Gambie", code: "gm", aliases: ["gambia"] },
+      { name: "Géorgie", code: "ge", aliases: ["georgia", "georgie"] },
+      { name: "Ghana", code: "gh" },
+      { name: "Grèce", code: "gr", aliases: ["greece", "grece"] },
+      { name: "Grenade", code: "gd", aliases: ["grenada"] },
+      { name: "Guatemala", code: "gt" },
+      { name: "Guinée", code: "gn", aliases: ["guinea"] },
+      { name: "Guinée-Bissau", code: "gw", aliases: ["guinea-bissau"] },
+      { name: "Guinée équatoriale", code: "gq", aliases: ["equatorial guinea", "guinee equatoriale"] },
+      { name: "Guyana", code: "gy" },
+
+      { name: "Haïti", code: "ht", aliases: ["haiti"] },
+      { name: "Honduras", code: "hn" },
+      { name: "Hongrie", code: "hu", aliases: ["hungary", "hongrie"] },
+
+      { name: "Inde", code: "in", aliases: ["india"] },
+      { name: "Indonésie", code: "id", aliases: ["indonesia", "indonesie"] },
+      { name: "Irak", code: "iq", aliases: ["iraq"] },
+      { name: "Iran", code: "ir", aliases: ["iran"] },
+      { name: "Irlande", code: "ie", aliases: ["ireland"] },
+      { name: "Islande", code: "is", aliases: ["iceland"] },
+      { name: "Israël", code: "il", aliases: ["israel"] },
+      { name: "Italie", code: "it", aliases: ["italy", "italie"] },
+
+      { name: "Jamaïque", code: "jm", aliases: ["jamaica"] },
+      { name: "Japon", code: "jp", aliases: ["japan", "japon"] },
+      { name: "Jordanie", code: "jo", aliases: ["jordan", "jordanie"] },
+
+      { name: "Kazakhstan", code: "kz" },
+      { name: "Kenya", code: "ke" },
+      { name: "Kirghizistan", code: "kg", aliases: ["kyrgyzstan", "kirghizistan"] },
+      { name: "Kiribati", code: "ki" },
+
+      { name: "Koweït", code: "kw", aliases: ["kuwait", "koweit"] },
+
+      { name: "Laos", code: "la", aliases: ["lao", "lao pdr"] },
+      { name: "Lesotho", code: "ls" },
+      { name: "Lettonie", code: "lv", aliases: ["latvia", "lettonie"] },
+      { name: "Liban", code: "lb", aliases: ["lebanon", "liban"] },
+      { name: "Libéria", code: "lr", aliases: ["liberia"] },
+      { name: "Libye", code: "ly", aliases: ["libya", "libye"] },
+      { name: "Liechtenstein", code: "li" },
+      { name: "Lituanie", code: "lt", aliases: ["lithuania", "lituanie"] },
+      { name: "Luxembourg", code: "lu" },
+
+      { name: "Macédoine du Nord", code: "mk", aliases: ["north macedonia", "macedonia"] },
+      { name: "Madagascar", code: "mg" },
+      { name: "Malaisie", code: "my", aliases: ["malaysia", "malaisie"] },
+      { name: "Malawi", code: "mw" },
+      { name: "Maldives", code: "mv" },
+      { name: "Mali", code: "ml" },
+      { name: "Malte", code: "mt", aliases: ["malta"] },
+      { name: "Maroc", code: "ma", aliases: ["morocco", "maroc"] },
+      { name: "Marshall", code: "mh", aliases: ["marshall islands", "iles marshall"] },
+      { name: "Maurice", code: "mu", aliases: ["mauritius"] },
+      { name: "Mauritanie", code: "mr", aliases: ["mauritania"] },
+      { name: "Mexique", code: "mx", aliases: ["mexico", "mexique"] },
+      { name: "Micronésie", code: "fm", aliases: ["micronesia", "micronesie"] },
+      { name: "Moldavie", code: "md", aliases: ["moldova", "republic of moldova"] },
+      { name: "Monaco", code: "mc" },
+      { name: "Mongolie", code: "mn", aliases: ["mongolia"] },
+      { name: "Monténégro", code: "me", aliases: ["montenegro"] },
+      { name: "Mozambique", code: "mz" },
+      { name: "Namibie", code: "na", aliases: ["namibia"] },
+      { name: "Nauru", code: "nr" },
+      { name: "Népal", code: "np", aliases: ["nepal"] },
+      { name: "Nicaragua", code: "ni" },
+      { name: "Niger", code: "ne" },
+      { name: "Nigéria", code: "ng", aliases: ["nigeria"] },
+      { name: "Norvège", code: "no", aliases: ["norway", "norvege"] },
+      { name: "Nouvelle-Zélande", code: "nz", aliases: ["new zealand", "nouvelle zelande"] },
+
+      { name: "Oman", code: "om" },
+
+      { name: "Ouganda", code: "ug", aliases: ["uganda"] },
+      { name: "Ouzbékistan", code: "uz", aliases: ["uzbekistan", "ouzbekistan"] },
+
+      { name: "Pakistan", code: "pk" },
+      { name: "Palaos", code: "pw", aliases: ["palau"] },
+      { name: "Panama", code: "pa" },
+      { name: "Papouasie-Nouvelle-Guinée", code: "pg", aliases: ["papua new guinea"] },
+      { name: "Paraguay", code: "py" },
+      { name: "Pays-Bas", code: "nl", aliases: ["netherlands", "holland", "pays bas"] },
+      { name: "Pérou", code: "pe", aliases: ["peru", "perou"] },
+      { name: "Philippines", code: "ph" },
+      { name: "Pologne", code: "pl", aliases: ["poland", "pologne"] },
+      { name: "Portugal", code: "pt" },
+
+      { name: "Qatar", code: "qa" },
+
+      { name: "République centrafricaine", code: "cf", aliases: ["central african republic"] },
+      { name: "République tchèque", code: "cz", aliases: ["czech republic", "czechia", "republique tcheque"] },
+      { name: "Roumanie", code: "ro", aliases: ["romania", "roumanie"] },
+      { name: "Royaume-Uni", code: "gb", aliases: ["uk", "united kingdom", "great britain", "royaume uni", "angleterre"] },
+      { name: "Russie", code: "ru", aliases: ["russia", "russie"] },
+      { name: "Rwanda", code: "rw" },
+
+      { name: "Saint-Kitts-et-Nevis", code: "kn", aliases: ["saint kitts and nevis"] },
+      { name: "Saint-Marin", code: "sm", aliases: ["san marino", "saint marin"] },
+      { name: "Saint-Vincent-et-les-Grenadines", code: "vc", aliases: ["saint vincent and the grenadines"] },
+      { name: "Sainte-Lucie", code: "lc", aliases: ["saint lucia"] },
+      { name: "Salomon", code: "sb", aliases: ["solomon islands", "iles salomon"] },
+      { name: "Salvador", code: "sv", aliases: ["el salvador"] },
+      { name: "Samoa", code: "ws" },
+      { name: "Sao Tomé-et-Principe", code: "st", aliases: ["sao tome and principe"] },
+      { name: "Sénégal", code: "sn", aliases: ["senegal"] },
+      { name: "Serbie", code: "rs", aliases: ["serbia", "serbie"] },
+      { name: "Seychelles", code: "sc" },
+      { name: "Sierra Leone", code: "sl" },
+      { name: "Singapour", code: "sg", aliases: ["singapore"] },
+      { name: "Slovaquie", code: "sk", aliases: ["slovakia", "slovaquie"] },
+      { name: "Slovénie", code: "si", aliases: ["slovenia", "slovenie"] },
+      { name: "Somalie", code: "so", aliases: ["somalia"] },
+      { name: "Soudan", code: "sd", aliases: ["sudan"] },
+      { name: "Soudan du Sud", code: "ss", aliases: ["south sudan"] },
+      { name: "Sri Lanka", code: "lk" },
+      { name: "Suède", code: "se", aliases: ["sweden", "suede"] },
+      { name: "Suisse", code: "ch", aliases: ["switzerland", "suisse", "ch"] },
+      { name: "Suriname", code: "sr" },
+      { name: "Syrie", code: "sy", aliases: ["syria", "syrie"] },
+
+      { name: "Tadjikistan", code: "tj", aliases: ["tajikistan"] },
+      { name: "Tanzanie", code: "tz", aliases: ["tanzania", "tanzanie"] },
+      { name: "Tchad", code: "td", aliases: ["chad"] },
+      { name: "Thaïlande", code: "th", aliases: ["thailand", "thailande"] },
+      { name: "Timor oriental", code: "tl", aliases: ["east timor", "timor-leste"] },
+      { name: "Togo", code: "tg" },
+      { name: "Tonga", code: "to" },
+      { name: "Trinité-et-Tobago", code: "tt", aliases: ["trinidad and tobago"] },
+      { name: "Tunisie", code: "tn", aliases: ["tunisia", "tunisie"] },
+      { name: "Turkménistan", code: "tm", aliases: ["turkmenistan"] },
+      { name: "Turquie", code: "tr", aliases: ["turkey", "turquie"] },
+      { name: "Tuvalu", code: "tv" },
+
+      { name: "Ukraine", code: "ua" },
+      { name: "Uruguay", code: "uy" },
+      { name: "Vanuatu", code: "vu" },
+      { name: "Vatican", code: "va", aliases: ["holy see", "cite du vatican", "vatican"] },
+      { name: "Venezuela", code: "ve" },
+      { name: "Viêt Nam", code: "vn", aliases: ["vietnam", "viet nam"] },
+
+      { name: "Yémen", code: "ye", aliases: ["yemen"] },
+
+      { name: "Zambie", code: "zm", aliases: ["zambia"] },
+      { name: "Zimbabwe", code: "zw" },
+
+      { name: "Palestine", code: "ps", aliases: ["state of palestine", "palestinian territories"] }
+    ];
+
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getFlagUrl(code) {
+      return `https://flagcdn.com/w320/${code}.png`.replace(".png", ".svg");
+    }
+
+    const panels = {
+      home: document.getElementById("home"),
+      learn: document.getElementById("learn"),
+      quiz: document.getElementById("quiz")
+    };
+
+    const startLearnBtn = document.getElementById("start-learn");
+    const startQuizBtn = document.getElementById("start-quiz");
+    const backHomeButtons = document.querySelectorAll(".back-home");
+
+    const learnFlagImg = document.getElementById("learn-flag");
+    const learnInput = document.getElementById("learn-input");
+    const learnSubmit = document.getElementById("learn-submit");
+    const learnFeedback = document.getElementById("learn-feedback");
+    const learnNext = document.getElementById("learn-next");
+
+    const quizFlagImg = document.getElementById("quiz-flag");
+    const quizInput = document.getElementById("quiz-input");
+    const quizSubmit = document.getElementById("quiz-submit");
+    const quizFeedback = document.getElementById("quiz-feedback");
+    const quizNext = document.getElementById("quiz-next");
+    const quizProgress = document.getElementById("quiz-progress");
+    const quizScoreSpan = document.getElementById("quiz-score");
+
+    let learnIndex = 0;
+    let learnOrder = [];
+    let quizIndex = 0;
+    let quizOrder = [];
+    let quizScore = 0;
+
+    function showPanel(name) {
+      Object.keys(panels).forEach(key => {
+        panels[key].classList.toggle("active", key === name);
+      });
+    }
+
+    startLearnBtn.addEventListener("click", () => {
+      startLearn();
+      showPanel("learn");
+    });
+
+    startQuizBtn.addEventListener("click", () => {
+      startQuiz();
+      showPanel("quiz");
+    });
+
+    backHomeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        showPanel("home");
+      });
+    });
+
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startLearn() {
+      learnOrder = shuffle(COUNTRIES);
+      learnIndex = 0;
+      learnFeedback.textContent = "";
+      learnFeedback.className = "feedback";
+      learnNext.classList.add("hidden");
+      loadLearnFlag();
+    }
+
+    function loadLearnFlag() {
+      const country = learnOrder[learnIndex];
+      learnFlagImg.src = getFlagUrl(country.code);
+      learnFlagImg.alt = `Drapeau de ${country.name}`;
+      learnInput.value = "";
+      learnInput.focus();
+      learnFeedback.textContent = "";
+      learnFeedback.className = "feedback";
+      learnNext.classList.add("hidden");
+    }
+
+    function checkLearnAnswer() {
+      const country = learnOrder[learnIndex];
+      const user = normalize(learnInput.value);
+      if (!user) return;
+
+      if (isCorrectAnswer(country, user)) {
+        learnFeedback.textContent = `Correct : ${country.name}`;
+        learnFeedback.className = "feedback ok";
+        setTimeout(() => {
+          learnIndex = (learnIndex + 1) % learnOrder.length;
+          loadLearnFlag();
+        }, 800);
+      } else {
+        learnFeedback.textContent = `Faux, essaie encore ou clique sur Suivant.`;
+        learnFeedback.className = "feedback error";
+        learnNext.classList.remove("hidden");
+        learnFlagImg.classList.remove("shake");
+        void learnFlagImg.offsetWidth;
+        learnFlagImg.classList.add("shake");
+      }
+    }
+
+    learnSubmit.addEventListener("click", checkLearnAnswer);
+    learnInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        checkLearnAnswer();
+      }
+    });
+
+    learnNext.addEventListener("click", () => {
+      learnIndex = (learnIndex + 1) % learnOrder.length;
+      loadLearnFlag();
+    });
+
+    function startQuiz() {
+      quizOrder = shuffle(COUNTRIES);
+      quizIndex = 0;
+      quizScore = 0;
+      updateQuizScore();
+      quizFeedback.textContent = "";
+      quizFeedback.className = "feedback";
+      quizNext.classList.add("hidden");
+      loadQuizFlag();
+    }
+
+    function loadQuizFlag() {
+      const country = quizOrder[quizIndex];
+      quizFlagImg.src = getFlagUrl(country.code);
+      quizFlagImg.alt = `Drapeau de ${country.name}`;
+      quizInput.value = "";
+      quizInput.focus();
+      quizFeedback.textContent = "";
+      quizFeedback.className = "feedback";
+      quizNext.classList.add("hidden");
+      quizProgress.textContent = `${quizIndex + 1} / ${quizOrder.length}`;
+    }
+
+    function updateQuizScore() {
+      quizScoreSpan.textContent = `Score : ${quizScore}`;
+    }
+
+    function checkQuizAnswer() {
+      const country = quizOrder[quizIndex];
+      const user = normalize(quizInput.value);
+      if (!user) return;
+
+      if (isCorrectAnswer(country, user)) {
+        quizScore++;
+        updateQuizScore();
+        quizFeedback.textContent = `Correct : ${country.name}`;
+        quizFeedback.className = "feedback ok";
+        setTimeout(() => {
+          quizIndex++;
+          if (quizIndex >= quizOrder.length) {
+            quizFeedback.textContent = `Quiz terminé ! Score final : ${quizScore} / ${quizOrder.length}`;
+            quizFeedback.className = "feedback ok";
+            quizNext.classList.add("hidden");
+          } else {
+            loadQuizFlag();
+          }
+        }, 800);
+      } else {
+        quizFeedback.textContent = `Faux, essaie encore ou clique sur Suivant.`;
+        quizFeedback.className = "feedback error";
+        quizNext.classList.remove("hidden");
+        quizFlagImg.classList.remove("shake");
+        void quizFlagImg.offsetWidth;
+        quizFlagImg.classList.add("shake");
+      }
+    }
+
+    quizSubmit.addEventListener("click", checkQuizAnswer);
+    quizInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        checkQuizAnswer();
+      }
+    });
+
+    quizNext.addEventListener("click", () => {
+      quizIndex++;
+      if (quizIndex >= quizOrder.length) {
+        quizFeedback.textContent = `Quiz terminé ! Score final : ${quizScore} / ${quizOrder.length}`;
+        quizFeedback.className = "feedback ok";
+        quizNext.classList.add("hidden");
+      } else {
+        loadQuizFlag();
+      }
+    });
+
+    function isCorrectAnswer(country, userNorm) {
+      const main = normalize(country.name);
+      if (userNorm === main) return true;
+
+      const aliases = country.aliases || [];
+      for (const alias of aliases) {
+        if (userNorm === normalize(alias)) return true;
+      }
+      return false;
+    }
+  </script>
+</body>
+</html>
